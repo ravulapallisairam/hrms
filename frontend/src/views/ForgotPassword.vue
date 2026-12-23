@@ -1,50 +1,24 @@
 <template>
 	<ion-page>
 		<ion-content :fullscreen="true">
-			<div class="flex flex-col h-full w-full">
-				<div class="w-full h-full bg-white sm:w-96 flex flex-col">
-					<header
-						class="flex flex-row bg-white shadow-sm py-4 px-3 items-center sticky top-0 z-[1000]"
-					>
-						<Button
-							variant="ghost"
-							class="!ps-0 hover:bg-white"
-							@click="goBack"
-						>
-							<FeatherIcon name="chevron-left" class="h-5 w-5" />
-						</Button>
-						<h2 class="text-xl font-semibold text-gray-900">{{ __("Reset Password") }}</h2>
-					</header>
-
-					<div class="bg-white grow overflow-y-auto">
-						<form class="flex flex-col space-y-4 p-4" @submit.prevent="sendPasswordReset">
-							<p class="text-sm leading-5 text-gray-600">
-								{{ __("Enter your email address and we'll send you a link to reset your password.") }}
-							</p>
-							<Input
-								:label="__('Email') + ' *'"
-								type="email"
-								placeholder="johndoe@mail.com"
-								v-model="email"
-								autocomplete="username"
-								required
-							/>
-						</form>
-					</div>
-
-					<div
-						class="px-4 pt-4 pb-4 standalone:pb-safe-bottom sm:w-96 bg-white sticky bottom-0 w-full drop-shadow-xl z-40 border-t rounded-t-lg"
-					>
-						<ErrorMessage class="mb-2" :message="errorMessage" />
-						<Button
-							class="w-full rounded py-5 text-base disabled:bg-gray-700 disabled:text-white"
-							:loading="forgotPasswordResource.loading"
-							variant="solid"
-							@click="sendPasswordReset"
-						>
+			<div ref="root" class="fp">
+				<div class="fp-art">
+					<ThreeScene v-if="wide" />
+					<h1>PeopleHub</h1>
+				</div>
+				<div class="fp-side">
+					<form class="fp-form" @submit.prevent="sendPasswordReset">
+						<button type="button" class="fp-back" @click="goBack">{{ __("Back to Login") }}</button>
+						<h2>{{ __("Reset Password") }}</h2>
+						<p>{{ __("Enter your email address and we'll send you a link to reset your password.") }}</p>
+						<Input :label="__('Email') + ' *'" type="email" placeholder="johndoe@mail.com"
+							v-model="email" autocomplete="username" required />
+						<ErrorMessage :message="errorMessage" />
+						<Button type="submit" variant="solid" class="w-full py-5"
+							:loading="forgotPasswordResource.loading">
 							{{ __("Send Reset Link") }}
 						</Button>
-					</div>
+					</form>
 				</div>
 			</div>
 		</ion-content>
@@ -54,9 +28,10 @@
 <script setup>
 import { IonPage, IonContent } from "@ionic/vue"
 import { useRoute, useRouter } from "vue-router"
-import { FeatherIcon, toast, createResource, Input, ErrorMessage, Button } from "frappe-ui"
+import { toast, createResource, Input, ErrorMessage, Button } from "frappe-ui"
 
-import { inject, ref } from "vue"
+import { defineAsyncComponent, inject, onMounted, ref } from "vue"
+import { enter } from "@/utils/entrance"
 
 const __ = inject("$translate")
 const route = useRoute()
@@ -113,4 +88,22 @@ function sendPasswordReset() {
 	errorMessage.value = ""
 	forgotPasswordResource.submit({ user: emailValue })
 }
+
+const ThreeScene = defineAsyncComponent(() => import("@/components/ThreeScene.vue"))
+const wide = window.matchMedia("(min-width: 769px)").matches
+const root = ref(null)
+onMounted(() => enter(root.value, ".fp-form > *"))
 </script>
+
+<style scoped>
+.fp { display: flex; min-height: 100%; background: white; }
+.fp-art { position: relative; display: none; width: 48%; padding: 48px; color: white;
+	background: linear-gradient(145deg, #5146c8, #a18df5); }
+.fp-art h1 { position: relative; font-size: 28px; font-weight: 700; }
+.fp-side { display: flex; flex: 1; align-items: center; justify-content: center; padding: 32px; }
+.fp-form { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 410px; }
+.fp-form h2 { font-size: 30px; font-weight: 700; color: #20213a; }
+.fp-form p { color: #85859a; font-size: 14px; }
+.fp-back { align-self: flex-start; color: #6758d8; font-weight: 600; }
+@media (min-width: 769px) { .fp-art { display: block; } }
+</style>
